@@ -1,0 +1,27 @@
+# Gradle / Kotlin
+.gradle/
+.kotlin/
+build/
+local.properties
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Android native / profiling
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Signing keys
+*.keystore
+*.jks
+
+# Local scratch: screenshots, live-test and review reports, helper scripts
+var/
+
+# OS / misc
+.DS_Store
+*.log
+*.hprof

@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Gradle with the project JDK 21 (the global java shim is broken).
+export JAVA_HOME=/home/alex/.local/share/mise/installs/java/temurin-21.0.13+9.0.LTS
+export ANDROID_HOME=/home/alex/sdk/android-sdk
+cd "$(dirname "$0")/.." && exec ./gradlew "$@"

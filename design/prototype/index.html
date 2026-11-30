@@ -1,0 +1,680 @@
+<!doctype html>
+<!-- PROTOTYPE (throwaway): clickable screen flow for the core product. Open this file in a browser. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Prototype · core screens</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: flex; overflow: hidden; background: #e6e6ec; color: #18181c;
+         font-family: system-ui, Roboto, sans-serif; }
+  aside { width: 260px; flex: none; overflow: auto; padding: 18px 14px; background: #f5f5f8; border-right: 1px solid #d7d7df; }
+  aside h2 { font-size: 15px; margin: 0 0 4px; }
+  aside .note { font-size: 11px; color: #6b6b75; margin: 0 0 14px; line-height: 1.5; }
+  aside h3 { font-size: 12px; font-weight: 600; color: #8a8a95; margin: 16px 6px 6px; }
+  aside a { display: flex; gap: 8px; padding: 6px 8px; border-radius: 8px; font-size: 13px; color: inherit; text-decoration: none; cursor: pointer; }
+  aside a b { width: 22px; color: #9a9aa5; font-weight: 600; }
+  aside a.on { background: #18181c; color: #fff; }
+  aside a.on b { color: #bdbdc8; }
+  aside .deferred { font-size: 12px; color: #8a8a95; padding: 4px 8px; line-height: 1.6; }
+  main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; padding: 10px 16px; border-bottom: 1px solid #d7d7df; background: #f5f5f8; }
+  .tg { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #6b6b75; }
+  .tg .opts { display: flex; background: #e3e3ea; border-radius: 8px; padding: 2px; }
+  .tg button { border: 0; background: none; padding: 5px 10px; border-radius: 6px; font: 600 12px Poppins, sans-serif; color: #55555e; cursor: pointer; }
+  .tg button.on { background: #fff; color: #18181c; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+  .nav { margin-left: auto; display: flex; gap: 6px; align-items: center; font-size: 11px; color: #6b6b75; }
+  .nav button { border: 1px solid #cfcfd8; background: #fff; border-radius: 8px; padding: 5px 12px; font: 600 12px Poppins, sans-serif; cursor: pointer; }
+  .stage { flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+  .stage.all { display: block; overflow: auto; padding: 24px; }
+  .caption { position: absolute; bottom: 10px; left: 0; right: 0; text-align: center; font-size: 12px; color: #6b6b75; }
+  .grid { display: flex; flex-wrap: wrap; gap: 26px 22px; }
+  .thumb { cursor: pointer; }
+  .thumb .t { font-size: 12px; font-weight: 600; margin-top: 6px; color: #44444c; }
+  .thumb .t b { color: #9a9aa5; margin-right: 6px; }
+  .thumb .box { position: relative; }
+  .thumb .box > .phone { position: absolute; top: 0; left: 0; transform-origin: 0 0; pointer-events: none; }
+
+  /* ---------- device ---------- */
+  .phone { background: #141416; border-radius: 46px; padding: 10px; flex: none; }
+  .screen { position: relative; overflow: hidden; border-radius: 36px; width: 360px; height: 780px; display: flex; flex-direction: column;
+            background: var(--bg); color: var(--text); font-family: var(--font); font-size: 15px;
+            --accent-ink: color-mix(in srgb, var(--accent) 55%, var(--text));
+            --tonal: color-mix(in srgb, var(--text) 9%, transparent);
+            --hair: color-mix(in srgb, var(--text) 9%, transparent); }
+  .screen.land { width: 780px; height: 360px; }
+  .sb { flex: none; height: 30px; display: flex; align-items: center; justify-content: space-between; padding: 0 26px; font-size: 12px; font-weight: 600; }
+  .sb .ic { display: flex; gap: 5px; align-items: center; }
+  .sb .bat { width: 20px; height: 10px; border-radius: 3px; padding: 2px; background: color-mix(in srgb, currentColor 35%, transparent); }
+  .sb .bat i { display: block; height: 100%; width: 70%; background: currentColor; border-radius: 1px; }
+  .pill { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 110px; height: 4px; border-radius: 2px; background: var(--text); opacity: .3; z-index: 9; }
+  .screen svg { display: block; }
+
+  /* surfaces: tone and spacing, no strokes */
+  .screen { --fc: color-mix(in srgb, var(--accent) 30%, transparent); --br: 12px; --off: color-mix(in srgb, var(--text) 13%, transparent); }
+  .skin-lcd { --fc: var(--muted); --br: 10px; }
+  .skin-lcd .card, .skin-lcd .panel, .skin-lcd .ctile, .skin-lcd .dialog, .skin-lcd .boardcard, .skin-lcd .preview .pb { border-radius: 12px; }
+  .skin-hc { --fc: var(--tert); }
+  .skin-neon { --br: 8px; }
+  .card { background: none; border: 1.25px solid var(--fc); border-radius: 14px; }
+  /* cells: the one building block of every control */
+  .cell { display: block; flex: none; position: relative; width: var(--cs, 22px); height: var(--cs, 22px); border-radius: 4px; background: var(--off); }
+  .cell.on { background: var(--accent); }
+  .cell.dim { background: color-mix(in srgb, var(--text) 38%, transparent); }
+  .skin-neon .cell { background: none; border: 1.5px solid color-mix(in srgb, var(--accent) 28%, transparent); border-radius: 3px; }
+  .skin-neon .cell.on { background: color-mix(in srgb, var(--accent) 16%, transparent); border-color: var(--accent); }
+  .skin-neon .cell.dim { border-color: color-mix(in srgb, var(--text) 45%, transparent); }
+  .skin-lcd .cell { border-radius: 0; background: none; border: 1.5px solid color-mix(in srgb, var(--text) 28%, transparent); }
+  .skin-lcd .cell.on, .skin-lcd .cell.dim { border-color: color-mix(in srgb, var(--text) 90%, transparent); }
+  .skin-lcd .cell.on::after, .skin-lcd .cell.dim::after { content: ""; position: absolute; inset: 22%; background: var(--text); }
+  .skin-lcd .cell.dim { border-color: color-mix(in srgb, var(--text) 50%, transparent); }
+  .skin-lcd .cell.dim::after { background: color-mix(in srgb, var(--text) 50%, transparent); }
+  .skin-aurora .toast, .skin-aurora .hint { backdrop-filter: blur(16px); }
+  .skin-aurora .boardcard, .skin-aurora .demo { backdrop-filter: none; }
+  .skin-lcd .card .lbl, .skin-lcd .card .sub, .skin-lcd .card p { color: var(--text); }
+
+  .lbl { font-size: 12px; font-weight: 500; color: var(--muted); }
+  .val { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .muted { color: var(--muted); }
+  .iconbtn { width: 48px; height: 48px; display: grid; place-items: center; color: var(--text); cursor: pointer; flex: none; }
+  .iconbtn.round { border-radius: 50%; background: var(--tonal); }
+  .btn { display: flex; align-items: center; justify-content: center; height: 52px; width: 100%; border-radius: var(--br);
+         font: 700 16px var(--font); cursor: pointer; color: var(--text); background: var(--tonal); }
+  .btn.primary { background: var(--accent); color: var(--on-accent); }
+  .btn.big { height: 64px; font-size: 20px; font-weight: 800; }
+  .land .btn.big { height: 56px; }
+  .btn.ghost { background: none; color: var(--accent-ink); height: 44px; }
+  .focus { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .hdr { flex: none; display: flex; align-items: center; gap: 12px; padding: 8px 16px; height: 64px; }
+  .hdr h1 { font-size: 24px; margin: 0; font-weight: 800; letter-spacing: -.01em; }
+  .hdr .iconbtn { border-radius: calc(var(--br) * .9); background: var(--tonal); }
+  .menu { flex: 1; overflow: auto; padding: 4px 0 34px; scrollbar-width: none; }
+  .menu > .in { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+  .in > *:not(.group) { margin-left: 20px; margin-right: 20px; }
+  .in > .btn { width: auto; }
+  .land .menu { padding: 14px 0; }
+  .land .menu > .in:has(.cats) { max-width: none; margin: 0 20px 0 160px; }
+  .gt { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .group > .gt { margin: 0 20px 8px; }
+  .panel { margin: 0 20px; border: 1.25px solid var(--fc); border-radius: 14px; overflow: hidden; }
+  .rows { display: flex; flex-direction: column; }
+  .rows > * { position: relative; }
+  .rows > * + *::before { content: ""; position: absolute; left: 16px; right: 0; top: 0; height: 1px; background: var(--hair); }
+  .row { display: flex; align-items: center; gap: 12px; padding: 8px 16px; min-height: 58px; cursor: default; font-size: 15px; font-weight: 500; }
+  .row[data-go] { cursor: pointer; }
+  .row .grow { flex: 1; }
+  .sub { font-size: 12px; font-weight: 400; color: var(--muted); }
+  .row .ri { color: var(--muted); display: flex; align-items: center; gap: 6px; font-size: 14px; }
+  .row[data-listen] { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+  .row.focus { outline: none; background: var(--tonal); box-shadow: inset 0 -2px 0 var(--accent); }
+  .tile { width: 40px; height: 40px; border-radius: calc(var(--br) * .9); display: grid; place-items: center; flex: none; color: var(--text); background: var(--tonal); }
+  .tsw { display: flex; gap: 3px; flex: none; }
+  .slider { padding: 12px 16px 16px; }
+  .slider .top { display: flex; justify-content: space-between; font-size: 15px; margin-bottom: 12px; }
+  .slider .top span { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .bar { display: flex; gap: 4px; }
+  .bar .cell { flex: 1; width: auto; height: 18px; }
+  .segm { display: flex; gap: 6px; }
+  .segm span { flex: 1; text-align: center; padding: 12px 6px; border-radius: calc(var(--br) * .66); background: var(--tonal); font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; white-space: nowrap; }
+  .segm span.on { background: var(--accent); color: var(--on-accent); }
+  .segrow { padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; }
+  .stepper { display: flex; align-items: center; gap: 8px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stepper .cb { width: 44px; height: 44px; display: grid; place-items: center; border-radius: calc(var(--br) * .66); background: var(--tonal); font-size: 20px; font-weight: 600; cursor: pointer; }
+  .stepper .cb.off { opacity: .35; }
+  .stepper b { min-width: 24px; text-align: center; font-size: 17px; }
+  .kbd { display: inline-grid; place-items: center; min-width: 26px; height: 20px; padding: 0 6px; border-radius: 4px; font-size: 11px; font-weight: 600;
+         background: var(--tonal); color: var(--text); }
+  /* settings home: board-framed tiles with a piece pictogram */
+  .cats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .land .cats { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .ctile { border: 1.25px solid var(--fc); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; min-height: 118px; cursor: pointer; }
+  .land .ctile { min-height: 84px; padding: 10px 12px; gap: 8px; }
+  .ctile .pc { height: 32px; display: flex; align-items: center; }
+  .ctile .tt { font-size: 17px; font-weight: 800; }
+  .hintbar { position: absolute; bottom: 16px; left: 0; right: 0; display: flex; gap: 22px; justify-content: center; align-items: center; font-size: 12px; color: var(--muted); z-index: 8; }
+  .hintbar span { display: flex; align-items: center; gap: 6px; }
+  .land .hintbar { bottom: 8px; }
+  .land .overlay:has(~ .hintbar) { padding-bottom: 26px; }
+  /* menu pages: hints get their own strip (portrait) or the left gutter (landscape), so they never sit on top of rows */
+  .hdr ~ .hintbar { bottom: 0; padding: 10px 0 20px; background: color-mix(in srgb, var(--bg) 88%, transparent); }
+  .screen:has(.hdr ~ .hintbar) .menu { padding-bottom: 60px; }
+  .land .hdr ~ .hintbar { left: 16px; right: auto; bottom: 14px; padding: 0; background: none; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .land:has(.hdr ~ .hintbar) .menu { padding-bottom: 14px; }
+
+  /* overlays: flat 55% scrim + one tonal sheet */
+  .overlay { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; background: rgba(0,0,0,.55); }
+  .dialog { width: 300px; padding: 22px 20px; display: flex; flex-direction: column; gap: 12px; text-align: center; background: color-mix(in srgb, var(--bg) 94%, transparent); border: 1.25px solid var(--fc); border-radius: 16px; }
+  .land .dialog { width: 340px; padding: 12px 20px; gap: 8px; }
+  .dialog h2 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -.01em; }
+  .dialog .btn { height: 56px; }
+  .dialog .btn.ghost { height: 44px; }
+  .land .dialog .btn { height: 44px; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; align-self: center; padding: 4px 12px; border-radius: calc(var(--br) * .66); background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent-ink); font-size: 12px; font-weight: 600; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 6px; }
+  .stats > div { display: flex; flex-direction: column; gap: 2px; border: 1.25px solid var(--fc); border-radius: 10px; padding: 8px 4px; }
+  .land .stats > div { padding: 4px; }
+  .stats .val { font-size: 22px; font-weight: 700; }
+  .dialog .big { font-size: 44px; font-weight: 800; line-height: 1; }
+  .land .dialog .big { font-size: 34px; }
+  .toast { position: absolute; top: 42px; left: 50%; transform: translateX(-50%); z-index: 7; padding: 14px 16px; display: flex; gap: 8px; align-items: center; background: var(--sheet);
+           font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .land .toast { top: 12px; }
+
+  /* game */
+  .g-top { flex: none; height: 62px; display: flex; align-items: center; gap: 16px; padding: 0 16px; }
+  .screen:not(.land) .g-top, .screen:not(.land) .g-strip { width: var(--bw, calc(100% - 32px)); margin-left: auto; margin-right: auto; padding-left: 0; padding-right: 0; }
+  .g-top .st:not(.score) { align-items: flex-end; }
+  .st { display: flex; flex-direction: column; gap: 2px; }
+  .st .lbl { color: var(--tert); }
+  .st .val { font-size: 22px; line-height: 1.1; }
+  .g-top .st.score { flex: 1; }
+  .g-top .st.score .val { font-size: 26px; }
+  .g-strip { flex: none; height: 70px; display: flex; gap: 10px; padding: 2px 16px 10px; }
+  .holdc, .nextc { flex: 1; padding: 0; display: flex; flex-direction: column; background: none; border: 0; }
+  .holdc { align-items: flex-start; }
+  .nextc { align-items: flex-end; text-align: right; }
+  .minis { flex: 1; display: flex; align-items: center; }
+  .holdc .minis { justify-content: flex-start; }
+  .nextc .minis { justify-content: flex-end; }
+  .fit { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 4px 16px 26px; }
+  .boardcard, .preview .pb { padding: 3px; background: none; border: 1.25px solid var(--fc); border-radius: 14px; }
+  .boardcard { cursor: pointer; }
+  .skin-hc .boardcard, .skin-hc .preview .pb { border-width: 1.5px; }
+  .boardcard canvas { display: block; }
+  .gl { flex: 1; display: grid; grid-template-columns: 1fr auto 1fr; min-height: 0; }
+  .gl .fit { padding: 10px 0; }
+  .gl-left { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; padding: 12px 16px; padding-top: var(--bt, 12px); text-align: right; }
+  .gl-left .holdc { width: 100px; height: 72px; flex: none; align-items: flex-end; }
+  .gl-left .holdc .minis { justify-content: flex-end; }
+  .gl-left .st { line-height: 1.25; align-items: flex-end; }
+  .gl-right { padding: 12px 16px; padding-top: var(--bt, 12px); }
+  .gl-right .nextc { width: 100px; height: 72px; flex: none; align-items: flex-start; text-align: left; }
+  .gl-right .nextc .minis { flex-direction: column; justify-content: center; align-items: flex-start; }
+  .abs-pause { position: absolute; top: 14px; left: 18px; }
+
+  .home { flex: 1; display: flex; flex-direction: column; align-items: stretch; padding: 24px 26px 84px; gap: 16px; }
+  .home .brand { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+  .home .name { font-size: 36px; font-weight: 800; letter-spacing: -.02em; line-height: 1; }
+  .home .best { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .land .home { flex-direction: row; align-items: center; padding: 20px 60px 76px; gap: 40px; }
+  .land .home .brand { flex: 1; }
+  .land .home .col { flex: 1; }
+  .home .col { display: flex; flex-direction: column; gap: 12px; }
+  .deco { position: absolute; left: 0; bottom: 0; display: block; }
+  .screen .home ~ .hintbar { bottom: 64px; }
+  .capt { text-align: center; font-size: 12px; color: var(--muted); margin-bottom: -4px; font-variant-numeric: tabular-nums; }
+
+  /* howto */
+  .dots { display: flex; gap: 6px; justify-content: center; }
+  .dots i { width: 10px; height: 10px; border-radius: 3px; background: var(--off); }
+  .dots i.on { background: var(--accent); }
+  .howto { flex: 1; display: flex; flex-direction: column; padding: 0 26px 40px; gap: 18px; }
+  .howto .ill { flex: 1; display: grid; place-items: center; }
+  .howto h2 { margin: 0; font-size: 26px; font-weight: 800; text-align: center; }
+  .howto p { margin: 0; text-align: center; color: var(--muted); line-height: 1.5; }
+  .land .howto { flex-direction: row; align-items: center; justify-content: center; padding: 16px 40px 16px 170px; gap: 40px; }
+  .land .howto .ill { flex: none; }
+  .land .howto .txt { flex: 0 1 340px; display: flex; flex-direction: column; gap: 14px; }
+  .howto .txt { display: flex; flex-direction: column; gap: 14px; }
+  .howto .panel { margin: 0; }
+  .maprows .row { min-height: 42px; font-size: 14px; }
+
+  /* skin picker */
+  .skingrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 20px; }
+  .land .skingrid { grid-template-columns: repeat(5, 1fr); }
+  .skc { padding: 8px; display: flex; flex-direction: column; gap: 6px; align-items: center; cursor: pointer; position: relative; }
+  .skc .pv { border-radius: 10px; padding: 6px; display: grid; place-items: center; width: 100%; }
+  .skc .nm { font-size: 12px; font-weight: 600; line-height: 1.3; text-align: center; }
+  .skc.on { background: color-mix(in srgb, var(--accent) 14%, transparent); border-color: var(--accent); }
+  .skc .ck { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; }
+  .glyph { flex: none; }
+
+  .screen:not(.land) .hinted .fit { padding-bottom: 60px; }
+  .hint { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 4; display: flex; gap: 14px; align-items: center; justify-content: center;
+          font-size: 12px; font-weight: 500; text-align: center; color: var(--muted); width: 320px; }
+  .hint span { display: flex; gap: 5px; align-items: center; color: var(--muted); }
+  .skin-lcd .hint, .skin-lcd .hint span { color: var(--text); }
+  .land .hint { left: 494px; top: 214px; bottom: auto; transform: none; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 8px; text-align: left; width: 124px; }
+  .choices { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 10px; padding: 12px 16px; }
+  .choice { padding: 14px 8px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 13px; font-weight: 600;
+            cursor: pointer; position: relative; text-align: center; border-radius: calc(var(--br) * .9); background: var(--tonal); }
+  .choice small { font-weight: 500; color: var(--muted); font-size: 12px; margin-top: -4px; }
+  .choice.on { background: color-mix(in srgb, var(--accent) 20%, transparent); }
+  .choice .ck { position: absolute; top: 6px; right: 6px; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; }
+  .choice .art { height: 76px; display: grid; place-items: center; color: var(--text); }
+  .choice .play { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--accent-ink); }
+  .mph { width: 40px; height: 70px; border-radius: 9px; padding: 7px 5px; display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+  .mph i { display: block; height: 8px; border-radius: 3px; }
+  .mph i:last-child { flex: 1; }
+  .demo { position: relative; padding: 10px; }
+  .gest { position: absolute; inset: 0; }
+  .gest .g { position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; }
+  .ring { width: 54px; height: 54px; border-radius: 50%; color: var(--on-accent); background: var(--accent); }
+  .ring.soft { background: color-mix(in srgb, var(--text) 28%, transparent); color: var(--text); }
+  .arrow { color: var(--accent); }
+  .okdot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); display: inline-block; }
+  .btns2 { display: flex; flex-direction: column; gap: 12px; }
+  .land .btns2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .land .btns2 .span2 { grid-column: 1 / -1; }
+  .land .dialog.wide { width: 440px; }
+  .slider .sl { display: flex; gap: 10px; align-items: center; color: var(--text); font-size: 15px; }
+  .slider .sl svg { color: var(--muted); }
+  .diagram { padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .diagram .cap { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; }
+  .diagram .cap span { display: flex; align-items: center; gap: 6px; color: var(--muted); font-weight: 500; }
+  .preview { display: flex; gap: 16px; align-items: center; padding: 14px 16px; border: 0; }
+  .preview .pb { border-radius: 10px; }
+  .preview p { margin: 4px 0 0; font-size: 13px; color: var(--muted); line-height: 1.45; }
+  .foot { text-align: center; font-size: 12px; color: var(--muted); display: flex; justify-content: center; align-items: center; gap: 8px; }
+  .sub2 { font-size: 13px; color: var(--muted); margin-top: -6px; }
+  .land .choices .art { height: 60px; }
+  /* landscape menus: back + title sit in the left gutter, so the list gets the full 360 dp height */
+  .land .hdr { position: absolute; top: 0; left: 0; z-index: 2; width: 160px; height: auto; flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px 12px 0 16px; }
+  .land .hdr h1 { font-size: 20px; line-height: 1.2; }
+</style>
+</head>
+<body>
+<aside id="side"></aside>
+<main>
+  <div class="toolbar" id="toolbar"></div>
+  <div class="stage" id="stage"></div>
+</main>
+<script>
+// ---------------------------------------------------------------- data
+const FONT = "system-ui, Roboto, 'Helvetica Neue', Arial, sans-serif";
+const DARK_PIECES = { I: "#4aabbc", O: "#c6be6c", T: "#c6b5dc", S: "#97bba6", Z: "#d17d7b", J: "#92bcfc", L: "#ddb08f" };
+const LIGHT_PIECES = { I: "#007e86", O: "#746b0d", T: "#735b95", S: "#488058", Z: "#a4747d", J: "#5280b6", L: "#ae703b" };
+const HC_DARK_PIECES = { I: "#6fd0e2", O: "#e8e08a", T: "#dccdf0", S: "#b3d9c2", Z: "#f29d9b", J: "#b3d2ff", L: "#f2c8a8" };
+const HC_LIGHT_PIECES = { I: "#00505a", O: "#5e5600", T: "#573b82", S: "#245c37", Z: "#8a3f4a", J: "#244f92", L: "#8a4a17" };
+const lcdPieces = (t3) => ({ I: t3, O: t3, T: t3, S: t3, Z: t3, J: t3, L: t3 });
+const monoPieces = (c) => lcdPieces(c);
+// Calm skins, tokens from design/COLOR_RESEARCH.md Section B. panel = surface-1, panel2 = surface-2, sheet = overlay sheet, tert = tertiary text
+const SKINS = {
+  slate: { name: "Matte Slate", font: FONT, r: 16,
+    light: { bg: "#eceff2", board: "#e2e5e8", panel: "#f6f9fb", panel2: "#e2e6ea", sheet: "#f6f9fb", text: "#1e2226", muted: "#51565b", tert: "#737a80", accent: "#006f83", onAccent: "#f6f9fb", colors: LIGHT_PIECES },
+    dark:  { bg: "#16191c", board: "#0d1013", panel: "#1f2225", panel2: "#282c2f", sheet: "#282c2f", text: "#d4d8dd", muted: "#a0a5ab", tert: "#70757a", accent: "#80c5cd", onAccent: "#0d1013", colors: DARK_PIECES } },
+  neon: { name: "Neon Minimal", font: FONT, r: 16,
+    light: { bg: "#eceef2", board: "#e1e3e9", panel: "#f6f7fa", panel2: "#e0e3e8", sheet: "#f6f7fa", text: "#21242c", muted: "#50535c", tert: "#747780", accent: "#006f83", onAccent: "#f6f7fa", colors: LIGHT_PIECES },
+    dark:  { bg: "#0f1117", board: "#090b10", panel: "#181b23", panel2: "#20232c", sheet: "#20232c", text: "#dbdee5", muted: "#9b9ea6", tert: "#6c6f77", accent: "#86cbd3", onAccent: "#090b10", colors: DARK_PIECES } },
+  lcd: { name: "Pocket LCD", font: FONT, r: 12,
+    light: { bg: "#b5b8af", board: "#aeb1a8", panel: "#a6a99f", panel2: "#9c9f95", sheet: "#a6a99f", text: "#2a2c29", muted: "#4f524c", tert: "#5f625c", accent: "#2a2c29", onAccent: "#b5b8af",
+             tones: ["#b5b8af", "#a6a99f", "#6f726c", "#2a2c29"], colors: lcdPieces("#2a2c29") },
+    dark:  { bg: "#191b19", board: "#1f211e", panel: "#2a2c2a", panel2: "#343634", sheet: "#2a2c2a", text: "#b9bcb4", muted: "#6b6e68", tert: "#6b6e68", accent: "#b9bcb4", onAccent: "#191b19",
+             tones: ["#191b19", "#2a2c2a", "#6b6e68", "#b9bcb4"], colors: lcdPieces("#b9bcb4") } },
+  mono: { name: "Mono", font: FONT, r: 16,
+    light: { bg: "#eceff2", board: "#e2e5e8", panel: "#f6f9fb", panel2: "#e2e6ea", sheet: "#f6f9fb", text: "#1e2226", muted: "#51565b", tert: "#737a80", accent: "#4a525a", onAccent: "#f6f9fb", colors: monoPieces("#4a525a") },
+    dark:  { bg: "#16191c", board: "#0d1013", panel: "#1f2225", panel2: "#282c2f", sheet: "#282c2f", text: "#d4d8dd", muted: "#a0a5ab", tert: "#70757a", accent: "#aeb8c3", onAccent: "#0d1013", colors: monoPieces("#aeb8c3") } },
+  aurora: { name: "Aurora Glass", font: FONT, r: 16,
+    light: { bg: "#e8eef1", bgcss: "linear-gradient(160deg, #ebe9f3, #e4eff0)", board: "#dfe4e9", panel: "rgba(255,255,255,.55)", panel2: "rgba(255,255,255,.8)", sheet: "#f3f5f8",
+             text: "#1f2430", muted: "#535a66", tert: "#767d89", accent: "#3d6b9f", onAccent: "#f3f5f8", colors: LIGHT_PIECES },
+    dark:  { bg: "#11202b", bgcss: "linear-gradient(160deg, #201f34, #021f22)", board: "#0b141c", panel: "rgba(255,255,255,.07)", panel2: "rgba(255,255,255,.12)", sheet: "#222f3a",
+             text: "#e0e5ea", muted: "#a8adb4", tert: "#8c929b", accent: "#9dbfe6", onAccent: "#0b141c", colors: DARK_PIECES } },
+  hc: { name: "High Contrast", font: FONT, r: 16,
+    light: { bg: "#efefef", board: "#e4e4e5", panel: "#f7f7f7", panel2: "#dcdcde", sheet: "#f7f7f7", text: "#0c0c0d", muted: "#3a3b3d", tert: "#5a5b5e", accent: "#00596b", onAccent: "#f7f7f7", colors: HC_LIGHT_PIECES },
+    dark:  { bg: "#141517", board: "#0a0b0d", panel: "#202225", panel2: "#2b2d31", sheet: "#2b2d31", text: "#f1f2f3", muted: "#c5c7ca", tert: "#9a9da1", accent: "#9ed6e4", onAccent: "#0a0b0d", colors: HC_DARK_PIECES } },
+};
+const SHAPES = { I: [[0,0],[1,0],[2,0],[3,0]], O: [[0,0],[1,0],[0,1],[1,1]], T: [[1,0],[0,1],[1,1],[2,1]],
+                 S: [[1,0],[2,0],[0,1],[1,1]], Z: [[0,0],[1,0],[1,1],[2,1]], J: [[0,0],[0,1],[1,1],[2,1]], L: [[2,0],[0,1],[1,1],[2,1]] };
+const PLAY = Array(15).fill("..........").concat([".SS.......", "SS...OO.L.", "JZZ..OO.L.", "JJZZ.TLLL.", "IIIIZTTJJ."]);
+const OVER = (() => { let s = 7; const r = () => (s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  return Array.from({ length: 20 }, (_, y) => y < 2 ? ".........." :
+    Array.from({ length: 10 }, () => r() < (y < 5 ? 0.45 : 0.86) ? "IOTSZJL"[Math.floor(r() * 7)] : ".").join("")); })();
+const ACTIVE = { p: "T", cells: [[4,6],[3,7],[4,7],[5,7]] };
+
+const SCREENS = [
+  { id: "home", g: "Home", t: "Home" },
+  { id: "home-continue", g: "Home", t: "Home · saved run" },
+  { id: "game-hint", g: "Play", t: "First game · hints" },
+  { id: "game", g: "Play", t: "Playing" },
+  { id: "pause", g: "Play", t: "Paused" },
+  { id: "gameover", g: "Play", t: "Game over" },
+  { id: "settings", g: "Settings", t: "Settings" },
+  { id: "set-graphics", g: "Settings", t: "Graphics" },
+  { id: "set-effects", g: "Settings", t: "Effects" },
+  { id: "set-sound", g: "Settings", t: "Sound" },
+  { id: "set-gameplay", g: "Settings", t: "Gameplay" },
+  { id: "set-controls", g: "Settings", t: "Controls" },
+  { id: "set-remap", g: "Settings", t: "Controller mapping" },
+  { id: "howto", g: "Settings", t: "How to play" },
+  { id: "about", g: "Settings", t: "About" },
+  { id: "pad", g: "Controller", t: "Controller connected" },
+];
+
+// ---------------------------------------------------------------- state
+const state = { screen: "home", skin: "slate", mode: "dark", orient: "portrait", input: "touch", view: "one", howto: 0, adv: "0", music: "0" };
+for (const kv of location.hash.slice(1).split("&")) { const [k, v] = kv.split("="); if (k in state && v) state[k] = k === "howto" ? +v : v; }
+if (!(state.skin in SKINS)) state.skin = "slate";
+const hist = [];
+function go(id) { if (id !== state.screen) hist.push(state.screen); state.screen = id; if (id === "howto") state.howto = 0; state.view = "one"; render(); }
+function back() { state.screen = hist.pop() || "home"; render(); }
+
+// ---------------------------------------------------------------- icons
+const P = {
+  pause: '<path d="M9 6v12M15 6v12"/>', back: '<path d="M15 5l-7 7 7 7"/>', chev: '<path d="M9 5l7 7-7 7"/>',
+  gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+  palette: '<path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.9 0-1.2-1-1.6-1-2.6S13.8 15 15 15h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10" cy="7.3" r="1"/><circle cx="15" cy="7.6" r="1"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .9-1 1.6M12 16.8h.01"/>',
+  play: '<path d="M8 5.5l11 6.5-11 6.5z" fill="currentColor"/>', restart: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v4h4"/>',
+  home: '<path d="M4 11l8-7 8 7v9h-5v-5H9v5H4z"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  pad: '<path d="M7.5 7.5h9a4.5 4.5 0 0 1 4.4 5.4l-.7 3.4a2.2 2.2 0 0 1-3.9.9L14.8 15H9.2l-1.5 2.2a2.2 2.2 0 0 1-3.9-.9l-.7-3.4A4.5 4.5 0 0 1 7.5 7.5z"/><path d="M8.5 10.5v3M7 12h3"/><circle cx="15.5" cy="11" r=".7" fill="currentColor"/><circle cx="17.3" cy="12.8" r=".7" fill="currentColor"/>',
+  sound: '<path d="M4.5 9.5h3l4.5-4v13l-4.5-4h-3z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+  blocks: '<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6h.01"/>',
+  left: '<path d="M14.5 6l-6 6 6 6"/>', right: '<path d="M9.5 6l6 6-6 6"/>', down: '<path d="M6 9.5l6 6 6-6"/>',
+  drop: '<path d="M6 6.5l6 6 6-6M6 18h12"/>',
+  cw: '<path d="M18.4 9A7 7 0 1 0 19 13.5"/><path d="M19.2 4.5V9h-4.5"/>', ccw: '<path d="M5.6 9A7 7 0 1 1 5 13.5"/><path d="M4.8 4.5V9h4.5"/>',
+  hand: '<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V11m0-1a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1-6 6h-.5a6 6 0 0 1-5-2.7L4.2 15a1.5 1.5 0 0 1 2.4-1.8L9 15.5"/>',
+  updown: '<path d="M12 4v16M7 9l5-5 5 5M7 15l5 5 5-5"/>', leftright: '<path d="M4 12h16M9 7l-5 5 5 5M15 7l5 5-5 5"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5.5a2.5 2.5 0 0 0 2.6 4M16 6h2.5a2.5 2.5 0 0 1-2.6 4M12 13v4M9 20h6M10 17h4v3h-4z"/>',
+  music: '<path d="M9 18V6.5l10-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
+  vibrate: '<rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4.5 9v6M19.5 9v6M2 11v2M22 11v2"/>',
+  chevdown: '<path d="M6 9l6 6 6-6"/>', chevup: '<path d="M6 15l6-6 6 6"/>',
+  shield: '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/>',
+  heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  doc: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
+  btns: '<circle cx="12" cy="7" r="3"/><circle cx="6.5" cy="15.5" r="3"/><circle cx="17.5" cy="15.5" r="3"/>',
+  sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+  up: '<path d="M12 19V5M6 11l6-6 6 6"/>', downarrow: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+};
+const ic = (n, s = 22, w = 2) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
+// face-button glyph by position (no console logos)
+function face(pos, s = 22) {
+  const c = { n: [12, 5], e: [19, 12], s: [12, 19], w: [5, 12] };
+  return `<svg class="glyph" width="${s}" height="${s}" viewBox="0 0 24 24">${Object.entries(c).map(([k, [x, y]]) =>
+    `<circle cx="${x}" cy="${y}" r="3.4" ${k === pos ? 'fill="var(--accent)"' : 'fill="var(--muted)" fill-opacity=".4"'}/>`).join("")}</svg>`;
+}
+function dpad(dir, s = 22) {
+  const arms = { u: "M9.5 2.5h5v7h-5z", d: "M9.5 14.5h5v7h-5z", l: "M2.5 9.5h7v5h-7z", r: "M14.5 9.5h7v5h-7z" };
+  return `<svg class="glyph" width="${s}" height="${s}" viewBox="0 0 24 24">${Object.entries(arms).map(([k, d]) =>
+    `<path d="${d}" ${dir.includes(k) ? 'fill="var(--accent)"' : 'fill="var(--muted)" fill-opacity=".4"'}/>`).join("")}</svg>`;
+}
+const kbd = (t) => `<span class="kbd">${t}</span>`;
+
+// ---------------------------------------------------------------- widgets
+const tile = (icon) => `<span class="tile">${ic(icon, 20)}</span>`;
+const sw = (on) => `<span class="tsw">${on ? '<i class="cell"></i><i class="cell on"></i>' : '<i class="cell dim"></i><i class="cell"></i>'}</span>`;
+const row = (label, right = "", attrs = "", sub = "", lead = "") =>
+  `<div class="row" ${attrs}>${lead}<div class="grow">${label}${sub ? `<div class="sub">${sub}</div>` : ""}</div><div class="ri">${right}</div></div>`;
+const toggle = (label, on, sub) => row(label, sw(on), "", sub);
+const link = (icon, label, go, value = "", sub = "") => row(label, `${value}${ic("chev", 18)}`, `data-go="${go}"`, sub, tile(icon));
+const gtitle = (t) => `<div class="gt"><i class="cell on" style="--cs:8px"></i>${t}</div>`;
+const slider = (icon, label, pct, text, sub = "") => `<div class="slider"><div class="top"><span class="sl">${icon ? ic(icon, 18) : ""}${label}</span><span>${text}</span></div>
+  ${sub ? `<div class="sub" style="margin:-6px 0 12px">${sub}</div>` : ""}<div class="bar">${Array.from({ length: 10 }, (_, i) => `<i class="cell ${i < Math.round(pct / 10) ? "on" : ""}"></i>`).join("")}</div></div>`;
+const seg = (label, opts, on, set = "", sub = "") => `<div class="segrow">${label ? `<div>${label}</div>` : ""}<div class="segm">${opts.map((o, i) =>
+  `<span class="${i === on ? "on" : ""}" ${set ? `data-set="${set}:${o.toLowerCase()}"` : ""}>${o}</span>`).join("")}</div>${sub ? `<div class="sub">${sub}</div>` : ""}</div>`;
+const group = (title, body) => `<div class="group">${title ? gtitle(title) : ""}<div class="rows panel">${body}</div></div>`;
+const choices = (items, on, set) => `<div class="choices" style="--n:${items.length}">${items.map(([art, label, small, val], i) =>
+  `<div class="choice ${i === on ? "on" : ""}" ${set && val ? `data-set="${set}:${val}"` : ""}><div class="art">${art}</div>${label}${small ? `<small>${small}</small>` : ""}${i === on ? `<span class="ck">${ic("check", 13, 3)}</span>` : ""}</div>`).join("")}</div>`;
+const hdr = (title) => `<div class="hdr"><div class="iconbtn" data-back>${ic("back")}</div><h1>${title}</h1></div>`;
+const menu = (body) => `<div class="menu"><div class="in">${body}</div></div>`;
+function mph(m, w = 40) { const p = SKINS[state.skin][m], t = (n) => `background:color-mix(in srgb, ${p.text} ${n}%, transparent)`; return `<span class="mph" style="width:${w}px;background:${p.bgcss || p.bg}"><i style="background:${p.accent}"></i><i style="${t(22)}"></i><i style="${t(22)}"></i></span>`; }
+const sysPhone = () => `<span style="display:flex;gap:3px">${mph("light", 30)}${mph("dark", 30)}</span>`;
+function padDiagram(listen) {
+  const t = 'style="fill:color-mix(in srgb, var(--text) 18%, transparent)"';
+  const t2 = 'style="fill:color-mix(in srgb, var(--text) 10%, transparent)"';
+  const fb = { n: [246, 47], e: [261, 62], s: [246, 77], w: [231, 62] };
+  return `<svg width="100%" viewBox="0 0 300 132">
+    <rect x="36" y="5" width="46" height="13" rx="6.5" ${t}/><rect x="218" y="5" width="46" height="13" rx="6.5" ${t}/>
+    <text x="59" y="15" font-size="8" text-anchor="middle" fill="var(--text)" font-weight="600">L</text><text x="241" y="15" font-size="8" text-anchor="middle" fill="var(--text)" font-weight="600">R</text>
+    <rect x="8" y="16" width="284" height="110" rx="50" ${t2}/>
+    <rect x="98" y="28" width="104" height="66" rx="7" ${t2}/>
+    <path d="M47 47h10v10h10v10H57v10H47V67H37V57h10z" ${t}/>
+    ${Object.entries(fb).map(([k, [x, y]]) => `<circle cx="${x}" cy="${y}" r="7" ${k === listen ? 'fill="var(--accent)"' : t}/>`).join("")}
+    <circle cx="82" cy="100" r="10" ${t}/><circle cx="218" cy="100" r="10" ${t}/>
+    <rect x="128" y="103" width="18" height="7" rx="3.5" ${t}/><rect x="154" y="103" width="18" height="7" rx="3.5" ${t}/></svg>`;
+}
+
+// ---------------------------------------------------------------- screens
+function hud(over) {
+  const land = state.orient === "landscape";
+  const board = (kind) => `<div class="fit"><div class="boardcard" data-go="gameover"><canvas class="board" data-grid="${kind}"></canvas></div></div>`;
+  const kind = over === "gameover" ? "over" : "play";
+  const score = over === "gameover" ? "24,960" : "12,480";
+  const level = over === "gameover" ? 9 : 7, lines = over === "gameover" ? 87 : 52;
+  const holdP = "I";
+  const mini = (p, c) => p ? `<canvas class="mini" data-piece="${p}" data-cell="${c}"></canvas>` : "";
+  const stack = (l, v, cls = "") => `<div class="st ${cls}"><div class="lbl">${l}</div><div class="val">${v}</div></div>`;
+  if (!land) return `${statusbar()}
+    <div class="g-top"><div class="iconbtn round" data-go="pause">${ic("pause")}</div>${stack("Score", score, "score")}${stack("Level", level)}${stack("Lines", lines)}</div>
+    <div class="g-strip"><div class="card holdc"><div class="lbl">Hold</div><div class="minis">${mini(holdP, 12)}</div></div>
+      <div class="card nextc"><div class="lbl">Next</div><div class="minis">${mini("L", 12)}</div></div></div>
+    ${board(kind)}`;
+  return `<div class="iconbtn round abs-pause" data-go="pause">${ic("pause")}</div>
+    <div class="gl"><div class="gl-left">
+        <div class="card holdc"><div class="lbl">Hold</div><div class="minis">${mini(holdP, 12)}</div></div>
+        ${stack("Score", score)}${stack("Level", level)}${stack("Lines", lines)}</div>
+      ${board(kind)}
+      <div class="gl-right"><div class="card nextc"><div class="lbl">Next</div><div class="minis">${mini("L", 12)}</div></div></div>
+    </div>`;
+}
+
+function statusbar() {
+  return state.orient === "portrait" ? `<div class="sb"><span>9:41</span><span class="ic"><svg width="16" height="11" viewBox="0 0 16 11"><path d="M1 10h2V7H1zM5 10h2V5H5zM9 10h2V3H9zM13 10h2V1h-2z" fill="currentColor"/></svg><span class="bat"><i></i></span></span></div>` : "";
+}
+
+const hints = (items) => state.input === "controller" ? `<div class="hintbar">${items.map(([g, t]) => `<span>${g}${t}</span>`).join("")}</div>` : "";
+const menuHints = () => hints([[face("s", 18), "Select"], [face("e", 18), "Back"]]);
+const F = (first) => state.input === "controller" && first ? "focus" : "";
+
+const HOWTO_TOUCH = [
+  ["Swipe left or right to move", "Swipe anywhere on the board. The piece follows your finger.",
+   `<div class="g arrow" style="left:50%;top:58%">${ic("leftright", 64, 2.4)}</div><div class="g ring" style="left:50%;top:78%">${ic("hand", 28, 2)}</div>`],
+  ["Tap to rotate", "Tap anywhere on the board to turn the piece.",
+   `<div class="g ring" style="left:50%;top:55%">${ic("hand", 28, 2)}</div>`],
+  ["Swipe down to drop", "Swipe down to drop the piece right away. Flick up or tap Hold to save it for later.",
+   `<div class="g arrow" style="left:35%;top:60%">${ic("downarrow", 60, 2.6)}</div><div class="g arrow" style="left:68%;top:38%;color:var(--muted)">${ic("up", 48, 2.4)}</div>`],
+];
+
+function screenBody(id) {
+  const land = state.orient === "landscape";
+  switch (id) {
+    case "howto": {
+      if (state.input === "controller") return `${statusbar()}${hdr("How to play")}<div class="howto"><div class="ill" style="${land ? "" : "flex:none"}"><div class="card diagram" style="width:${land ? 260 : 300}px">${padDiagram()}</div></div><div class="txt">
+          <div class="rows maprows panel">
+          ${row("Move", dpad("lr"))}${row("Drop · soft / hard", dpad("d") + dpad("u"))}${row("Rotate", face("e") + face("s"))}${row("Hold", kbd("L") + kbd("R"))}${row("Pause", kbd("Start"))}
+          </div><div class="btn primary ${F(1)}" data-back>Done</div></div></div>${menuHints()}`;
+      const [t, d, g] = HOWTO_TOUCH[state.howto], last = state.howto === 2;
+      return `${statusbar()}${hdr("How to play")}<div class="howto"><div class="ill"><div class="card demo"><canvas class="board" data-grid="play" data-cell="${land ? 14 : 17}"></canvas><div class="gest">${g}</div></div></div><div class="txt">
+          <div class="dots">${[0, 1, 2].map((i) => `<i class="${i === state.howto ? "on" : ""}"></i>`).join("")}</div>
+          <h2>${t}</h2><p>${d}</p>
+          <div class="btn primary" ${last ? "data-back" : "data-howto-next"}>${last ? "Done" : "Next"}</div></div></div>`;
+    }
+    case "home": case "home-continue": {
+      const cont = id === "home-continue";
+      return `${statusbar()}<div class="home"><div class="brand"><canvas class="logo" data-cell="${land ? 26 : 36}"></canvas><div class="name">Game Name</div>
+          <div class="best"><i class="cell on" style="--cs:10px"></i>Best 18,240</div></div><div class="col">
+          ${cont ? `<div class="capt">Level 7 · 12,480</div><div class="btn primary big ${F(1)}" data-go="game">Continue</div><div class="btn ghost" data-go="game">New game</div>`
+                 : `<div class="capt">Marathon</div><div class="btn primary big ${F(1)}" data-go="game-hint">Play</div>`}
+          <div class="btn" data-go="settings">Settings</div></div></div><canvas class="deco"></canvas>${menuHints()}`;
+    }
+    case "game": return hud("game");
+    case "game-hint": {
+      const items = state.input === "controller"
+        ? [[dpad("lr", 16), "Move"], [face("e", 16), "Rotate"], [dpad("u", 16), "Drop"]]
+        : [["", "Swipe to move · Tap to rotate · Swipe down to drop"]];
+      return `<div class="hinted" style="display:contents">${hud("game")}</div><div class="hint">${items.map(([g, t]) => `<span>${g}${t}</span>`).join("")}</div>`;
+    }
+    case "pause": return `${hud("game")}<div class="overlay"><div class="dialog wide"><h2>Paused</h2><div class="sub2">Level 7 · 12,480</div>
+        <div class="btns2"><div class="btn primary span2 ${F(1)}" data-go="game">Resume</div>
+        <div class="btn" data-go="settings">Settings</div>
+        <div class="btn" data-go="game">Restart</div>
+        <div class="btn ghost span2" data-go="home-continue">Save & exit</div></div></div></div>${state.input === "controller" ? hints([[face("s", 18), "Select"], [kbd("Start"), "Resume"]]) : ""}`;
+    case "gameover": return `${hud("gameover")}<div class="overlay"><div class="dialog wide"><h2>Game over</h2>
+        <span class="badge"><i class="cell on" style="--cs:8px"></i>New best</span>
+        <div class="val big">24,960</div><div class="sub2" style="margin-top:0">Previous best 18,240</div>
+        <div class="stats"><div><span class="lbl">Lines</span><span class="val">87</span></div><div><span class="lbl">Level</span><span class="val">9</span></div><div><span class="lbl">Time</span><span class="val">6:12</span></div></div>
+        <div class="btns2"><div class="btn primary ${F(1)}" data-go="game">Play again</div><div class="btn ghost" data-go="home">Home</div></div></div></div>${hints([[face("s", 18), "Select"]])}`;
+    case "settings": return `${statusbar()}${hdr("Settings")}${menu(`<div class="cats">${[["O", "Graphics", "Skin, light, dark", "set-graphics"], ["T", "Effects", "Motion, vibration", "set-effects"], ["I", "Sound", "Music, effects", "set-sound"], ["L", "Gameplay", "Ghost, next", "set-gameplay"], ["S", "Controls", "Touch, pad", "set-controls"], ["J", "How to play", "Quick guide", "howto"], ["Z", "About", "Version, privacy", "about"]].map(([p, t, s, g], i) =>
+        `<div class="ctile ${F(i === 0)}" data-go="${g}"><div class="pc"><canvas class="mini" data-piece="${p}" data-cell="12"></canvas></div><div><div class="tt">${t}</div><div class="sub">${s}</div></div></div>`).join("")}</div>`)}${menuHints()}`;
+    case "set-graphics": return `${statusbar()}${hdr("Graphics")}${menu(`
+        <div class="group">${gtitle("Skin")}<div class="skingrid">${Object.entries(SKINS).map(([k, s], i) => `<div class="card skc ${k === state.skin ? "on" : ""} ${F(i === 0)}" data-set="skin:${k}">
+          <div class="pv" style="background:${s[state.mode].bgcss || s[state.mode].bg}"><canvas class="board" data-grid="play" data-cell="6" data-skin="${k}"></canvas></div>
+          <div class="nm">${s.name}</div>${k === state.skin ? `<span class="ck">${ic("check", 16, 2.6)}</span>` : ""}</div>`).join("")}</div></div>
+        ${group("Appearance", choices([[sysPhone(), "System"], [mph("light"), "Light", "", "light"], [mph("dark"), "Dark", "", "dark"]], state.mode === "light" ? 1 : 2, "mode"))}
+        ${group("", toggle("Grid lines", false))}
+        ${group("Smoothness", seg("", ["60 Hz", "120 Hz"], 1, "", "120 Hz looks smoother and uses a bit more battery."))}`)}${menuHints()}`;
+    case "set-effects": return `${statusbar()}${hdr("Effects")}${menu(`
+        ${group("Animations", seg("", ["Standard", "Reduced"], 0, "", "Reduced turns off trails and fades."))}
+        ${group("", `${toggle("Hard-drop trail", true)}${toggle("Line clear labels", true, "Quad, Twist, All clear")}${toggle("Danger warning", true, "Soft edge tint and a gentle buzz when the stack gets high")}`)}
+        ${group("Vibration", `${seg("", ["Off", "Light", "Normal"], 2, "", "A short buzz when a piece lands or a line clears.")}${toggle("Controller rumble", true, "Only for the big moments")}`)}`)}${menuHints()}`;
+    case "set-sound": return `${statusbar()}${hdr("Sound")}${menu(`
+        ${group("", `${row("Music", sw(state.music === "1"), `data-set="music:${state.music === "1" ? "0" : "1"}" style="cursor:pointer"`, "Off by default")}${state.music === "1" ? slider("music", "Music volume", 70, "70%") : ""}${slider("sound", "Sound effects", 85, "85%")}`)}
+        ${group("Sound style", choices([[ic("palette", 36, 1.6), "Auto", "Follows skin"], [ic("sparkle", 36, 1.6), "Soft", `<span class="play">Listen</span>`], [ic("btns", 36, 1.6), "Retro", `<span class="play">Listen</span>`]], 0))}
+        ${state.music === "1" ? group("", toggle("Keep my music playing", true, "Game music stays quiet if another app is playing")) : ""}`)}${menuHints()}`;
+    case "set-gameplay": return `${statusbar()}${hdr("Gameplay")}${menu(`
+        <div class="card preview"><div class="pb"><canvas class="board" data-grid="play" data-cell="${land ? 6 : 7}"></canvas></div>
+          <div><b>Live preview</b><p>Changes show up here right away, so you can see what each option does.</p></div></div>
+        ${group("", `${toggle("Ghost piece", true, "Shows where the piece will land")}
+          ${row("Next pieces", `<span class="stepper"><span class="cb off">−</span><b>1</b><span class="cb">+</span></span>`, "", "Upcoming pieces shown")}
+          ${row("Starting level", `<span class="stepper"><span class="cb off">−</span><b>1</b><span class="cb">+</span></span>`, "", "Higher starts faster")}`)}
+        ${group("Marathon", toggle("Endless mode", false, "Keep playing after 150 lines"))}`)}${menuHints()}`;
+    case "set-controls": return `${statusbar()}${hdr("Controls")}${menu(`
+        ${group("Touch", slider("hand", "Swipe sensitivity", 55, "Medium"))}
+        ${group("Controller", `${link("pad", "Controller mapping", "set-remap", "", '<span style="display:inline-flex;align-items:center;gap:6px"><span class="okdot"></span>Retroid Pocket 6 connected</span>')}
+          ${toggle("Hard drop on D-pad up", true, "Turn off if you drop pieces by accident")}`)}
+        ${group("", `${row("Fine-tune movement", ic(state.adv === "1" ? "chevup" : "chevdown", 18), 'data-set="adv:' + (state.adv === "1" ? "0" : "1") + '" style="cursor:pointer"', "For experienced players", tile("sparkle"))}
+          ${state.adv === "1" ? `${slider("", "Hold before sliding", 45, "167 ms", "How long to hold before the piece starts sliding")}${slider("", "Sliding speed", 20, "33 ms")}${slider("", "Soft drop speed", 60, "20×")}` : ""}`)}`)}${menuHints()}`;
+    case "set-remap": return `${statusbar()}${hdr("Controller mapping")}${menu(`
+        <div class="card diagram">${padDiagram("e")}<div class="cap">Retroid Pocket 6<span><span class="okdot"></span>Connected</span></div></div>
+        ${group("OK button", choices([[face("s", 40), "Bottom", "Xbox style"], [face("e", 40), "Right", "Nintendo style"]], 0))}
+        ${group("Buttons", `${row("Move", dpad("lr") + '<span style="font-size:12px">or stick</span>')}${row("Soft drop", dpad("d"))}${row("Hard drop", dpad("u"))}
+          ${row("Rotate clockwise", '<span style="font-size:13px;color:var(--accent-ink);font-weight:600">Press a button…</span>', "data-listen")}
+          ${row("Rotate back", face("s") + face("w"))}${row("Hold", kbd("L1") + kbd("R1"))}${row("Pause", kbd("Start"))}${row("Restart", kbd("Select") + '<span style="font-size:12px">hold</span>')}`)}
+        <div class="btn ghost">Reset to defaults</div>`)}${hints([[face("s", 18), "Change"], [face("n", 18), "Clear"], [face("e", 18), "Back"]])}`;
+    case "about": return `${statusbar()}${hdr("About")}${menu(`
+        <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 0 4px"><canvas class="logo" data-cell="22"></canvas><b style="font-size:26px;font-weight:800;letter-spacing:-.02em">Game Name</b><span class="muted" style="font-size:12px">Version 1.0</span></div>
+        ${group("", `${link("heart", "Credits", "about")}${link("doc", "Open-source licenses", "about")}${link("shield", "Privacy", "about")}`)}
+        <div class="foot"><i class="cell on" style="--cs:8px"></i>No ads · No tracking</div>`)}${menuHints()}`;
+    case "pad": return `${screenBody("home").replace(menuHints(), "")}<div class="toast card" data-set="input:controller" data-go="home" style="cursor:pointer"><span class="okdot"></span> Controller connected · OK ${face("s", 16)}
+        <span style="color:var(--accent-ink);margin:-16px -12px -16px -4px;padding:16px 12px" data-go="set-remap">Change</span></div>`;
+  }
+}
+
+function phone(id) {
+  const s = SKINS[state.skin], pal = s[state.mode], land = state.orient === "landscape";
+  const vars = `--bg:${pal.bg};--board:${pal.board};--panel:${pal.panel};--panel2:${pal.panel2};--sheet:${pal.sheet};--text:${pal.text};--muted:${pal.muted};--tert:${pal.tert};--accent:${pal.accent};--on-accent:${pal.onAccent};--font:${s.font};--r:${s.r}px;background:${pal.bgcss || pal.bg}`;
+  return `<div class="phone"><div class="screen skin-${state.skin} ${state.mode} ${land ? "land" : ""}" data-skin="${state.skin}" data-mode="${state.mode}" style="${vars}">
+    ${screenBody(id)}${land ? "" : '<div class="pill"></div>'}</div></div>`;
+}
+
+// ---------------------------------------------------------------- canvas drawing
+function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, Math.max(0, Math.min(r, w / 2, h / 2))); }
+// Flat cells: fill + gap + radius, no outline/bevel/highlight, nothing inside. Neon: 1.5px outline + 16% fill. LCD: brick frame + inner square.
+function block(c, sk, pal, dark, x, y, s, p, ghost) {
+  const col = pal.colors[p];
+  c.save();
+  if (sk === "neon") { const g = s * .07, w = s - 2 * g, lw = Math.min(1.5, s * .12), r = w * .08;
+    rr(c, x + g + lw / 2, y + g + lw / 2, w - lw, w - lw, r); c.strokeStyle = col; c.lineWidth = lw;
+    if (ghost) { c.globalAlpha = .4; c.stroke(); }
+    else { c.globalAlpha = .16; c.fillStyle = col; c.fill(); c.globalAlpha = 1; c.stroke(); } }
+  else if (sk === "lcd") { const g = Math.max(.5, s * .04), w = s - 2 * g, lw = Math.max(1, s * .07), i = w * .28;
+    c.strokeStyle = col; c.fillStyle = col; c.lineWidth = lw;
+    if (ghost) { c.globalAlpha = .3; c.strokeRect(x + g + lw / 2, y + g + lw / 2, w - lw, w - lw); }
+    else { c.strokeRect(x + g + lw / 2, y + g + lw / 2, w - lw, w - lw); c.fillRect(x + g + i, y + g + i, w - 2 * i, w - 2 * i); } }
+  else { const g = Math.max(1, s * .07), w = s - 2 * g, r = w * .15;
+    rr(c, x + g, y + g, w, w, r); c.fillStyle = col;
+    if (ghost) { c.globalAlpha = dark ? .35 : .45; c.fill(); }
+    else c.fill(); }
+  c.restore();
+}
+function shade(hex, f) { const n = parseInt(hex.slice(1), 16); const ch = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(v * (1 + f)));
+  return `rgb(${ch.join(",")})`; }
+function drop(cells, grid) { let d = 0; while (cells.every(([cx, cy]) => cy + d + 1 < 20 && grid[cy + d + 1][cx] === ".")) d++; return cells.map(([cx, cy]) => [cx, cy + d]); }
+
+function setup(cv, w, h) { const dpr = 2; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.width = w + "px"; cv.style.height = h + "px";
+  const c = cv.getContext("2d"); c.scale(dpr, dpr); return c; }
+
+function paint(root) {
+  root.querySelectorAll("canvas").forEach((cv) => {
+    const scr = cv.closest(".screen"), sk = cv.dataset.skin || scr.dataset.skin, mode = cv.dataset.mode || scr.dataset.mode;
+    const pal = SKINS[sk][mode], dark = mode === "dark";
+    if (cv.classList.contains("board")) {
+      let s = +cv.dataset.cell;
+      if (!s) { const fit = cv.closest(".fit"), f = getComputedStyle(fit), b = getComputedStyle(cv.parentElement), px = (o, ...ks) => ks.reduce((n, k) => n + parseFloat(o[k]), 0);
+        const w = fit.clientWidth - px(f, "paddingLeft", "paddingRight") - px(b, "paddingLeft", "paddingRight", "borderLeftWidth", "borderRightWidth");
+        const h = fit.clientHeight - px(f, "paddingTop", "paddingBottom") - px(b, "paddingTop", "paddingBottom", "borderTopWidth", "borderBottomWidth");
+        s = Math.floor(fit.closest(".gl") ? h / 20 : Math.min(w / 10, h / 20)); }
+      const c = setup(cv, s * 10, s * 20), grid = { play: PLAY, over: OVER }[cv.dataset.grid];
+      // no board-well fill: the board sits flat on the screen background
+      if (grid === PLAY) drop(ACTIVE.cells, grid).forEach(([x, y]) => block(c, sk, pal, dark, x * s, y * s, s, ACTIVE.p, true));
+      grid.forEach((r, y) => [...r].forEach((p, x) => p !== "." && block(c, sk, pal, dark, x * s, y * s, s, p)));
+      if (grid === PLAY) ACTIVE.cells.forEach(([x, y]) => block(c, sk, pal, dark, x * s, y * s, s, ACTIVE.p));
+    } else if (cv.classList.contains("mini")) {
+      const p = cv.dataset.piece, s = +cv.dataset.cell, sh = SHAPES[p];
+      const w = (Math.max(...sh.map((a) => a[0])) + 1) * s, h = (Math.max(...sh.map((a) => a[1])) + 1) * s;
+      const c = setup(cv, w, h); sh.forEach(([x, y]) => block(c, sk, pal, dark, x * s, y * s, s, p));
+    } else if (cv.classList.contains("logo")) {
+      const s = +cv.dataset.cell || 26, cells = [[0,0,"T"],[1,0,"T"],[2,0,"T"],[1,1,"T"],[0,1,"I"],[0,2,"I"],[0,3,"I"],[1,2,"O"],[2,2,"O"],[1,3,"O"],[2,3,"O"],[3,1,"L"],[3,2,"L"],[3,3,"L"],[2,1,"L"]];
+      const c = setup(cv, 4 * s, 4 * s); cells.forEach(([x, y, p]) => block(c, sk, pal, dark, x * s, y * s, s, p));
+    } else if (cv.classList.contains("deco")) {
+      const W = scr.clientWidth, n = Math.ceil(W / 18), s = W / n, rows = 3, c = setup(cv, W, rows * s);
+      for (let x = 0; x < n; x++) { const h = 1 + ((x * 7 + 3) % 5 > 2 ? 1 : 0) + ((x * 3) % 7 > 4 ? 1 : 0);
+        for (let r = 0; r < h; r++) { if (r > 0 && (x * 5 + r * 3) % 7 === 0) continue; block(c, sk, pal, dark, x * s, (rows - 1 - r) * s, s, "IOTSZJL"[(x * 3 + r * 5) % 7]); } }
+    }
+  });
+  // Hold/Next/HUD rows span exactly the board width (portrait); landscape columns start at the board's top edge
+  root.querySelectorAll(".screen").forEach((scr) => {
+    const bc = scr.querySelector(".boardcard"); if (!bc) return;
+    scr.style.setProperty("--bw", bc.offsetWidth + "px");
+    const gl = scr.querySelector(".gl"); if (gl) gl.style.setProperty("--bt", (bc.offsetTop - gl.offsetTop) + "px");
+  });
+}
+
+// ---------------------------------------------------------------- shell
+function render() {
+  location.hash = Object.entries(state).map(([k, v]) => `${k}=${v}`).join("&");
+  const side = document.getElementById("side");
+  let g = "", html = `<h2>Core screens</h2><p class="note">Click inside the phone to move through the flow. Tap the board to end a game. ← / → step through screens.</p>`;
+  SCREENS.forEach((s, i) => { if (s.g !== g) { g = s.g; html += `<h3>${g}</h3>`; }
+    html += `<a class="${state.view === "one" && s.id === state.screen ? "on" : ""}" data-jump="${s.id}"><b>${String.fromCharCode(65 + i)}</b>${s.t}</a>`; });
+  html += `<h3>Phase 2 (not drawn)</h3><div class="deferred">Mode select · Sprint / Ultra / Zen / Daily · Achievements · Stats · Missions & streak</div>`;
+  side.innerHTML = html;
+
+  const opt = (label, key, vals) => `<div class="tg">${label}<div class="opts">${vals.map(([v, t]) =>
+    `<button class="${state[key] === v ? "on" : ""}" data-set="${key}:${v}">${t}</button>`).join("")}</div></div>`;
+  document.getElementById("toolbar").innerHTML =
+    opt("Skin", "skin", Object.entries(SKINS).map(([k, s]) => [k, s.name])) +
+    opt("Theme", "mode", [["light", "Light"], ["dark", "Dark"]]) +
+    opt("Orientation", "orient", [["portrait", "Portrait"], ["landscape", "Landscape"]]) +
+    opt("Input", "input", [["touch", "Touch"], ["controller", "Controller"]]) +
+    opt("View", "view", [["one", "One screen"], ["all", "All screens"]]) +
+    `<div class="nav"><button data-step="-1">← Prev</button><button data-step="1">Next →</button></div>`;
+
+  const stage = document.getElementById("stage");
+  const land = state.orient === "landscape", W = (land ? 780 : 360) + 20, H = (land ? 360 : 780) + 20;
+  if (state.view === "all") {
+    const k = land ? .5 : .42;
+    stage.className = "stage all";
+    stage.innerHTML = `<div class="grid">${SCREENS.map((s, i) => { const saved = state.screen; state.screen = s.id;
+      const out = `<div class="thumb" data-jump="${s.id}"><div class="box" style="width:${W * k}px;height:${H * k}px">${phone(s.id).replace('class="phone"', `class="phone" style="transform:scale(${k})"`)}</div><div class="t"><b>${String.fromCharCode(65 + i)}</b>${s.t}</div></div>`;
+      state.screen = saved; return out; }).join("")}</div>`;
+  } else {
+    stage.className = "stage";
+    stage.innerHTML = phone(state.screen) + `<div class="caption">${String.fromCharCode(65 + SCREENS.findIndex((s) => s.id === state.screen))} · ${SCREENS.find((s) => s.id === state.screen).t}</div>`;
+    const ph = stage.querySelector(".phone"), k = Math.min(1, (stage.clientHeight - 50) / H, (stage.clientWidth - 40) / W);
+    ph.style.transform = `scale(${k})`;
+  }
+  paint(stage);
+}
+
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-set],[data-go],[data-back],[data-jump],[data-step],[data-howto-next]");
+  if (!el) return;
+  if (el.dataset.set) { const [k, v] = el.dataset.set.split(":"); if (k === "mode" && v === "system") return; state[k] = v; }
+  if (el.dataset.jump) { hist.length = 0; state.screen = el.dataset.jump; state.view = "one"; if (state.screen === "howto") state.howto = 0; }
+  if (el.dataset.step) return step(+el.dataset.step);
+  if ("howtoNext" in el.dataset) state.howto = Math.min(2, state.howto + 1);
+  if ("back" in el.dataset) return back();
+  if (el.dataset.go) return go(el.dataset.go);
+  render();
+});
+function step(d) { const i = SCREENS.findIndex((s) => s.id === state.screen); state.screen = SCREENS[(i + d + SCREENS.length) % SCREENS.length].id; state.view = "one"; render(); }
+document.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); });
+window.addEventListener("resize", render);
+document.fonts.ready.then(render);
+render();
+</script>
+</body>
+</html>

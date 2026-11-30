@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Install the debug APK on a real device and launch it. Touches only our package.
+#   scripts/pixel-install           -> the user's Pixel 10 Pro (USB or wireless)
+#   scripts/pixel-install retroid   -> the Retroid Pocket 6
+#   scripts/pixel-install <serial>
+set -euo pipefail
+cd "$(dirname "$0")/.."
+adb=/home/alex/sdk/android-sdk/platform-tools/adb
+case "${1:-pixel}" in
+  pixel) model=Pixel_10_Pro ;;
+  retroid) model=Retroid_Pocket_6 ;;
+  *) model="" serial="$1" ;;
+esac
+if [ -n "$model" ]; then
+  serial=$($adb devices -l | awk -v m="model:$model" '$2 == "device" && index($0, m) { print $1; exit }')
+  [ -n "$serial" ] || { echo "$model not connected" >&2; exit 1; }
+fi
+$adb -s "$serial" install -r -g app/build/outputs/apk/debug/app-debug.apk >/dev/null
+$adb -s "$serial" shell am start -W -n com.alex.calmblocks.debug/com.alex.calmblocks.MainActivity | grep -E "Status|TotalTime"

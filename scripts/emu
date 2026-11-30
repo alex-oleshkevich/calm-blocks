@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Run an adb command against the xps emulator: scripts/emu shell wm size
+set -euo pipefail
+ssh -o BatchMode=yes xps ". ~/android-sdk/env.sh; adb -s emulator-5560 $(printf '%q ' "$@")"

@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Screenshot the xps emulator into var/shots/<name>.png (default: shot) and print the path.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+name="${1:-shot}"
+mkdir -p var/shots
+ssh -o BatchMode=yes xps '. ~/android-sdk/env.sh; adb -s emulator-5560 exec-out screencap -p' > "var/shots/$name.png"
+echo "$PWD/var/shots/$name.png"

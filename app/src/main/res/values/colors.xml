@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon + splash palette: Matte Slate. Splash follows day/night (values-night/colors.xml); the icon is always dark. -->
+<resources>
+    <color name="splash_background">#ECEFF2</color>
+    <color name="ic_launcher_background">#16191C</color>
+    <color name="ic_block_a">#4AABBC</color>
+    <color name="ic_block_c">#C6BE6C</color>
+    <color name="ic_block_d">#C6B5DC</color>
+    <color name="ic_block_e">#DDB08F</color>
+    <color name="ic_monochrome">#000000</color>
+</resources>

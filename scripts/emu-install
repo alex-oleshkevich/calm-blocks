@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Install the debug APK on the xps emulator (emulator-5560) and launch it.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+apk=app/build/outputs/apk/debug/app-debug.apk
+scp -q -o BatchMode=yes "$apk" xps:/tmp/calmblocks-debug.apk
+ssh -o BatchMode=yes xps '. ~/android-sdk/env.sh; adb -s emulator-5560 install -r -g /tmp/calmblocks-debug.apk >/dev/null && adb -s emulator-5560 shell am start -W -n com.alex.calmblocks.debug/com.alex.calmblocks.MainActivity | grep -E "Status|TotalTime"'
