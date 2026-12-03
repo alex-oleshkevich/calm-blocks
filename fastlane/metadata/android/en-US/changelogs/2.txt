@@ -1,0 +1,1 @@
+Taps rotate the piece instantly anywhere on the screen. A double tap no longer drops the piece; swipe down fast to drop.
