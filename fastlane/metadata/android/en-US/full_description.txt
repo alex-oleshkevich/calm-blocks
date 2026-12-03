@@ -1,0 +1,28 @@
+Calm Blocks is a falling-blocks puzzle game made to be easy on the eyes. The colours are soft and there are no flashing effects or pop-ups. Nothing on screen competes with the board.
+
+<b>Play</b>
+<ul>
+<li>Marathon: clear 150 lines while the speed climbs, or keep going in endless mode</li>
+<li>Hold, a preview of the next one to five pieces, and a ghost piece that shows where the falling piece will land</li>
+<li>Choose your starting level</li>
+<li>Your game is saved when you leave and picks up where you stopped</li>
+</ul>
+
+<b>Controls</b>
+<ul>
+<li>Touch gestures: tap to rotate, swipe to move and drop, flick up to hold</li>
+<li>Full support for game controllers and keyboards, with remappable buttons for portrait and landscape</li>
+<li>Adjustable swipe sensitivity and fine-tuning of sliding speed</li>
+</ul>
+
+<b>Look and sound</b>
+<ul>
+<li>Six skins: Matte Slate, Neon Minimal, Pocket LCD, Aurora Glass, Mono and High Contrast</li>
+<li>Light and dark themes, or follow the system setting</li>
+<li>Original music and sound effects in a soft or retro style</li>
+<li>Gentle vibration, with a reduced-motion option</li>
+<li>Works in portrait and landscape</li>
+</ul>
+
+<b>Privacy</b>
+The game works fully offline and needs no internet permission. There are no ads, no analytics and no tracking. Your settings and scores stay on your device.

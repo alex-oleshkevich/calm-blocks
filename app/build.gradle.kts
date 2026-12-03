@@ -25,13 +25,18 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Placeholder: debug keystore until an upload key exists (no secrets in files).
-            signingConfig = signingConfigs.getByName("debug")
+            // Unsigned: F-Droid signs release builds with its own key.
         }
     }
 
     buildFeatures {
         compose = true
+    }
+
+    // F-Droid rejects the Google-encrypted dependency metadata block in APK signing.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
 
     compileOptions {
