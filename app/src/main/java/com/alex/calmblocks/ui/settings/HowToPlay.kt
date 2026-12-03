@@ -63,7 +63,7 @@ private class HowToStep(val title: String, val text: String)
 private val Steps = listOf(
     HowToStep("Move", "Swipe left or right to move the piece."),
     HowToStep("Rotate", "Tap anywhere to rotate the piece."),
-    HowToStep("Drop", "Swipe down fast or double-tap the lower part of the screen to drop. Drag down slowly to push. Flick up or tap Hold to keep a piece."),
+    HowToStep("Drop", "Swipe down fast to drop. Drag down slowly to push. Flick up or tap Hold to keep a piece."),
 )
 
 /** Reachable only from Settings. Touch: three illustrated steps; controller: the button chart. */

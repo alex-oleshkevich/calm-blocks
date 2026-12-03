@@ -236,10 +236,9 @@ class InputRouter {
         if (mode == Mode.GAME) shiftPending += cells
     }
 
-    /** [strokeSpawnGeneration]: the spawn generation of the tap's piece; a delayed rotation of an older piece is dropped. */
-    fun onGestureRotate(dir: Int, strokeSpawnGeneration: Int = spawnGeneration) {
+    fun onGestureRotate(dir: Int) {
         noteInput(InputKind.TOUCH)
-        if (mode == Mode.GAME && strokeSpawnGeneration == spawnGeneration) queueRotation(dir)
+        if (mode == Mode.GAME) queueRotation(dir)
     }
 
     /** Rows the finger pushed the piece down (one per swipe step); applied at once, never locks. */
