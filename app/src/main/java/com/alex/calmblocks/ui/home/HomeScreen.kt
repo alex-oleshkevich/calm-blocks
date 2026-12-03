@@ -101,20 +101,9 @@ fun HomeScreen(onPlay: (continueRun: Boolean) -> Unit, onSettings: () -> Unit) {
 
         val actions: @Composable () -> Unit = {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                val run = saved
-                Text("Marathon", style = CalmText.Sub, color = t.textSecondary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-                if (run != null) {
-                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        PrimaryButton("Continue", { onPlay(true) }, Modifier.fillMaxWidth().autoFocus())
-                        Text(
-                            "Level ${run.level} \u00B7 ${numbers.format(run.score)} ${if (run.score == 1L) "point" else "points"}",
-                            style = CalmText.Sub,
-                            color = t.textSecondary,
-                            textAlign = TextAlign.Center,
-                        )
-                    }
+                if (saved != null) {
+                    PrimaryButton("Continue", { onPlay(true) }, Modifier.fillMaxWidth().autoFocus())
                     // Discarding the run takes a second press within 3 s; the game screen clears the old run itself.
-                    Spacer(Modifier.height(8.dp))
                     QuietTextButton(
                         if (confirmNew) "Tap again to discard your run" else "New game",
                         { if (confirmNew) onPlay(false) else confirmNew = true },

@@ -18,8 +18,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -231,7 +229,6 @@ fun ControllerMappingSettings(onBack: () -> Unit, onNavigate: (String) -> Unit) 
                 options = listOf("Controller", "Keyboard"),
                 selectedIndex = if (keyboard) 1 else 0,
                 onSelect = { keyboard = it == 1 },
-                subtitle = if (!keyboard && pad == null) "No controller connected" else null,
             )
             SegmentedRow(
                 options = listOf("Portrait", "Landscape"),
@@ -257,22 +254,14 @@ fun ControllerMappingSettings(onBack: () -> Unit, onNavigate: (String) -> Unit) 
             MenuGroup {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     PadDiagram(highlight, Modifier.alpha(if (pad == null) 0.5f else 1f))
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text(pad?.name ?: "No controller connected", style = CalmText.Segment, color = t.textPrimary, modifier = Modifier.weight(1f))
-                        if (pad != null) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Box(Modifier.size(8.dp).background(t.accent, CircleShape))
-                                Text("Connected", style = CalmText.Sub, color = t.textSecondary)
-                            }
-                        }
-                    }
+                    Text(pad?.name ?: "No controller connected", style = CalmText.Segment, color = t.textPrimary)
                 }
             }
             MenuGroup("OK button") {
                 ChoiceTiles(
                     tiles = listOf(
-                        ChoiceTile("Bottom", "Xbox style", art = { PadGlyph(PadButton.SOUTH, 40.dp, t.textPrimary, t.accent) }),
-                        ChoiceTile("Right", "Nintendo style", art = { PadGlyph(PadButton.EAST, 40.dp, t.textPrimary, t.accent) }),
+                        ChoiceTile("Bottom", art = { PadGlyph(PadButton.SOUTH, 40.dp, t.textPrimary, t.accent) }),
+                        ChoiceTile("Right", art = { PadGlyph(PadButton.EAST, 40.dp, t.textPrimary, t.accent) }),
                     ),
                     selectedIndex = ok.ordinal,
                     onSelect = { i ->
@@ -288,7 +277,6 @@ fun ControllerMappingSettings(onBack: () -> Unit, onNavigate: (String) -> Unit) 
             }
         }
 
-        if (!keyboard) Caption("Sticks and stick presses can be bound too.")
         MenuGroup("Buttons") {
             MapRows.forEachIndexed { i, row ->
                 val action = row.action

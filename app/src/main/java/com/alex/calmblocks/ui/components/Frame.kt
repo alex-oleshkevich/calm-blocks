@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -21,7 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
@@ -89,11 +87,10 @@ fun FramedPanel(modifier: Modifier = Modifier, content: @Composable ColumnScope.
     Column(modifier.fillMaxWidth().background(t.panelFill, RoundedCornerShape(t.radius(14.dp))).frame(t, 14.dp).padding(vertical = 6.dp), content = content)
 }
 
-/** Framed tile with a piece pictogram (drawn with the active skin's cells), a display-weight title and a quiet subtitle. */
+/** Framed tile with a piece pictogram (drawn with the active skin's cells) and a display-weight title. */
 @Composable
 fun SettingsTile(
     title: String,
-    subtitle: String,
     piece: PieceKind,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -105,7 +102,6 @@ fun SettingsTile(
     val pressed by source.collectIsPressedAsState()
     Column(
         modifier
-            .heightIn(min = 104.dp)
             .calmFocus(shape, FocusStyle.RING)
             .clip(shape)
             .background(if (pressed) t.tonal else t.panelFill)
@@ -117,7 +113,6 @@ fun SettingsTile(
         Box(Modifier.height(24.dp)) { PieceMini(piece, 12.dp) }
         Spacer(Modifier.height(14.dp))
         Text(title, style = CalmText.Row.copy(fontSize = 18.sp, fontWeight = FontWeight.ExtraBold), color = t.textPrimary)
-        Text(subtitle, style = CalmText.Sub, color = t.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 

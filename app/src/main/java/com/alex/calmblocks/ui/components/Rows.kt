@@ -59,10 +59,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -422,10 +421,9 @@ private fun StepButton(label: String, enabled: Boolean, onClick: () -> Unit) {
     }
 }
 
-/** One tile of [ChoiceTiles]: [art] is drawn in the top area, then [label] and an optional smaller [sublabel]. */
+/** One tile of [ChoiceTiles]: [art] is drawn in the top area, then [label]. */
 class ChoiceTile(
     val label: String,
-    val sublabel: String? = null,
     val art: @Composable () -> Unit,
     /** Optional quiet text action under the label (e.g. "Listen"); it is a separate focus target inside the tile. */
     val action: (@Composable () -> Unit)? = null,
@@ -471,12 +469,7 @@ fun ChoiceTiles(
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Box(Modifier.fillMaxWidth().heightIn(min = artHeight), contentAlignment = Alignment.Center) { tile.art() }
-                            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                FitText(tile.label, style = CalmText.Segment, color = t.textPrimary)
-                                if (tile.sublabel != null) {
-                                    FitText(tile.sublabel, style = CalmText.Sub, color = t.textSecondary)
-                                }
-                            }
+                            FitText(tile.label, style = CalmText.Segment, color = t.textPrimary)
                             tile.action?.invoke()
                         }
                         if (selected) {
@@ -495,23 +488,18 @@ fun ChoiceTiles(
 
 /**
  * Centred label that never breaks mid-word and never ellipsizes: multi-word text wraps at spaces (up to 2 lines);
- * a single word stays on one line at the largest size (down to about half) that fits, measured once before the first draw.
+ * a single word stays on one line, shrinking (down to about half) until it fits.
+ * Plain layout, no subcomposition, so it is safe inside intrinsic-size rows like [ChoiceTiles].
  */
 @Composable
 internal fun FitText(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
     val wraps = text.contains(' ')
-    val measurer = rememberTextMeasurer()
-    BoxWithConstraints(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        val maxPx = constraints.maxWidth
-        val fitted = remember(text, style, maxPx) {
-            var scale = 1f
-            if (!wraps && maxPx != Constraints.Infinity) {
-                while (scale > 0.55f && measurer.measure(text, style.copy(fontSize = style.fontSize * scale), softWrap = false, maxLines = 1).size.width > maxPx) {
-                    scale *= 0.92f
-                }
-            }
-            style.copy(fontSize = style.fontSize * scale)
-        }
-        Text(text, style = fitted, color = color, textAlign = TextAlign.Center, softWrap = wraps, maxLines = if (wraps) 2 else 1)
-    }
+    BasicText(
+        text,
+        modifier.fillMaxWidth(),
+        style = style.merge(color = color, textAlign = TextAlign.Center),
+        softWrap = wraps,
+        maxLines = if (wraps) 2 else 1,
+        autoSize = if (wraps) null else TextAutoSize.StepBased(minFontSize = style.fontSize * 0.55f, maxFontSize = style.fontSize, stepSize = 0.5.sp),
+    )
 }

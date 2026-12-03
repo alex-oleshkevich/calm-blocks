@@ -70,16 +70,16 @@ import com.alex.calmblocks.ui.theme.LocalSkin
 import com.alex.calmblocks.ui.theme.PieceMini
 import kotlin.math.roundToInt
 
-private class HomeTile(val title: String, val subtitle: String, val piece: PieceKind, val route: String)
+private class HomeTile(val title: String, val piece: PieceKind, val route: String)
 
 private val HomeTiles = listOf(
-    HomeTile("Graphics", "Skin, light & dark", PieceKind.O, Routes.GRAPHICS),
-    HomeTile("Effects", "Motion, vibration", PieceKind.T, Routes.EFFECTS),
-    HomeTile("Sound", "Music, effects", PieceKind.I, Routes.SOUND),
-    HomeTile("Gameplay", "Ghost, next pieces", PieceKind.L, Routes.GAMEPLAY),
-    HomeTile("Controls", "Swipe, controller", PieceKind.S, Routes.CONTROLS),
-    HomeTile("How to play", "Quick guide", PieceKind.J, Routes.HOW_TO_PLAY),
-    HomeTile("About", "Version, privacy", PieceKind.Z, Routes.ABOUT),
+    HomeTile("Graphics", PieceKind.O, Routes.GRAPHICS),
+    HomeTile("Effects", PieceKind.T, Routes.EFFECTS),
+    HomeTile("Sound", PieceKind.I, Routes.SOUND),
+    HomeTile("Gameplay", PieceKind.L, Routes.GAMEPLAY),
+    HomeTile("Controls", PieceKind.S, Routes.CONTROLS),
+    HomeTile("How to play", PieceKind.J, Routes.HOW_TO_PLAY),
+    HomeTile("About", PieceKind.Z, Routes.ABOUT),
 )
 
 /** Every page takes `onBack` (up one level) and `onNavigate(route)` (see [Routes]). Home is a tile grid: 2 columns portrait, 3 in the side layout. */
@@ -92,7 +92,7 @@ fun SettingsHome(onBack: () -> Unit, onNavigate: (String) -> Unit) {
                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     rowTiles.forEach { tile ->
                         SettingsTile(
-                            tile.title, tile.subtitle, tile.piece, { onNavigate(tile.route) },
+                            tile.title, tile.piece, { onNavigate(tile.route) },
                             Modifier.weight(1f).fillMaxHeight(),
                         )
                     }
@@ -111,7 +111,7 @@ fun GraphicsSettings(onBack: () -> Unit, onNavigate: (String) -> Unit) {
     val t = LocalSkin.current
     val up = rememberSettingsUpdater()
     ScreenScaffold("Graphics", onBack) {
-        MenuGroup("Skin") {
+        MenuGroup {
             ChoiceTiles(
                 tiles = SkinId.entries.map { id -> ChoiceTile(id.label(), art = { SkinPreview(id, t.isDark) }) },
                 selectedIndex = s.skin.ordinal,
@@ -120,7 +120,7 @@ fun GraphicsSettings(onBack: () -> Unit, onNavigate: (String) -> Unit) {
                 artHeight = 100.dp,
             )
         }
-        MenuGroup("Appearance") {
+        MenuGroup {
             val modes = listOf(Appearance.SYSTEM to "System", Appearance.LIGHT to "Light", Appearance.DARK to "Dark")
             ChoiceTiles(
                 tiles = modes.map { (m, label) -> ChoiceTile(label, art = { AppearancePreview(s.skin, m) }) },
@@ -150,19 +150,12 @@ fun EffectsSettings(onBack: () -> Unit, onNavigate: (String) -> Unit) {
                 options = listOf("Standard", "Reduced"),
                 selectedIndex = s.animations.ordinal,
                 onSelect = { i -> up { it.copy(animations = Animations.entries[i]) } },
-                subtitle = "Reduced turns off trails and fades.",
             )
         }
         MenuGroup {
             SwitchRow("Hard-drop trail", s.hardDropTrail, { v -> up { it.copy(hardDropTrail = v) } })
-            SwitchRow(
-                "Line clear labels", s.clearLabels, { v -> up { it.copy(clearLabels = v) } },
-                subtitle = "Quad, Twist, All clear", divider = true,
-            )
-            SwitchRow(
-                "Danger warning", s.dangerWarning, { v -> up { it.copy(dangerWarning = v) } },
-                subtitle = "Soft edge tint and a gentle buzz when the stack gets high", divider = true,
-            )
+            SwitchRow("Line clear labels", s.clearLabels, { v -> up { it.copy(clearLabels = v) } }, divider = true)
+            SwitchRow("Danger warning", s.dangerWarning, { v -> up { it.copy(dangerWarning = v) } }, divider = true)
         }
         MenuGroup("Vibration") {
             SegmentedRow(
@@ -173,7 +166,6 @@ fun EffectsSettings(onBack: () -> Unit, onNavigate: (String) -> Unit) {
                     up { it.copy(vibration = v) }
                     graph.haptics.play(HapticKind.CLEAR_2, v)
                 },
-                subtitle = "A short buzz when a piece lands or a line clears.",
             )
             if (s.vibration != Vibration.OFF) {
                 SwitchRow(
@@ -182,27 +174,25 @@ fun EffectsSettings(onBack: () -> Unit, onNavigate: (String) -> Unit) {
                         up { it.copy(clearVibration = v) }
                         if (v) graph.haptics.previewClear(2, false, s.copy(clearVibration = true))
                     },
-                    subtitle = "Stronger for more lines", divider = true,
+                    divider = true,
                 )
                 if (s.clearVibration) {
                     SwitchRow(
-                        "Streaks vibrate stronger", s.streakBoost,
+                        "Stronger on streaks", s.streakBoost,
                         { v ->
                             up { it.copy(streakBoost = v) }
                             if (v) graph.haptics.previewClear(2, true, s.copy(streakBoost = true))
                         },
-                        subtitle = "Combos and back-to-back clears", divider = true,
+                        divider = true,
                     )
                 }
-            }
-            if (s.vibration != Vibration.OFF) {
                 SwitchRow(
                     "Danger heartbeat", s.dangerHeartbeat,
                     { v ->
                         up { it.copy(dangerHeartbeat = v) }
                         if (v) graph.haptics.previewHeartbeat(s.copy(dangerHeartbeat = true))
                     },
-                    subtitle = "A soft double tick while the stack is near the top", divider = true,
+                    divider = true,
                 )
             }
             if (rumbleSupported) {
@@ -212,7 +202,7 @@ fun EffectsSettings(onBack: () -> Unit, onNavigate: (String) -> Unit) {
                         up { it.copy(controllerRumble = v) }
                         if (v) pad?.let { graph.haptics.rumble(it.deviceId, HapticKind.QUAD) }
                     },
-                    subtitle = "Only for the big moments", divider = s.vibration != Vibration.OFF,
+                    divider = true,
                 )
             }
         }
@@ -225,7 +215,6 @@ fun EffectsSettings(onBack: () -> Unit, onNavigate: (String) -> Unit) {
 fun SoundSettings(onBack: () -> Unit, onNavigate: (String) -> Unit) {
     val graph = LocalAppGraph.current
     val s = LocalSettings.current
-    val t = LocalSkin.current
     val up = rememberSettingsUpdater()
     LaunchedEffect(Unit) { graph.audio.preparePreview() }
     val styles = listOf(
@@ -233,23 +222,18 @@ fun SoundSettings(onBack: () -> Unit, onNavigate: (String) -> Unit) {
         Triple(SoundStyle.SOFT, "Soft", UiIcon.SPARKLE),
         Triple(SoundStyle.RETRO, "Retro", UiIcon.BUTTONS),
     )
-    val styleNote = mapOf(SoundStyle.AUTO to "Follows skin", SoundStyle.SOFT to "Mellow", SoundStyle.RETRO to "Chiptune")
     ScreenScaffold("Sound", onBack) {
         MenuGroup {
-            SwitchRow(
-                "Music", s.music, { v -> up { it.copy(music = v) } },
-                subtitle = if (s.music) null else "Off by default",
-                leading = { Icon24(UiIcon.MUSIC, size = 18.dp, tint = t.textSecondary) },
-            )
+            SwitchRow("Music", s.music, { v -> up { it.copy(music = v) } })
             if (s.music) {
                 SettingSlider(
                     "Music volume", s.musicVolume, { v -> up { it.copy(musicVolume = v) } },
-                    valueText = { "${(it * 100).roundToInt()}%" }, icon = UiIcon.MUSIC, divider = true,
+                    valueText = { "${(it * 100).roundToInt()}%" }, divider = true,
                 )
             }
             SettingSlider(
                 "Sound effects", s.sfxVolume, { v -> up { it.copy(sfxVolume = v) } },
-                valueText = { "${(it * 100).roundToInt()}%" }, icon = UiIcon.SOUND, divider = true,
+                valueText = { "${(it * 100).roundToInt()}%" }, divider = true,
             )
         }
         MenuGroup("Sound style") {
@@ -257,7 +241,6 @@ fun SoundSettings(onBack: () -> Unit, onNavigate: (String) -> Unit) {
                 tiles = styles.map { (style, label, icon) ->
                     ChoiceTile(
                         label = label,
-                        sublabel = styleNote[style],
                         art = { Icon24(icon, size = 36.dp, tint = LocalSkin.current.textSecondary, strokeWidth = 1.6f) },
                         action = { ListenAction(label) { graph.audio.preview(style) } },
                     )
@@ -363,23 +346,12 @@ fun GameplaySettings(onBack: () -> Unit, onNavigate: (String) -> Unit) {
             }
         }
         MenuGroup {
+            SwitchRow("Ghost piece", s.ghostPiece, { v -> up { it.copy(ghostPiece = v) } })
+            StepperRow("Next pieces", s.nextCount, { v -> up { it.copy(nextCount = v) } }, 1..5, divider = true)
+            StepperRow("Starting level", s.startLevel, { v -> up { it.copy(startLevel = v) } }, 1..15, divider = true)
             SwitchRow(
-                "Ghost piece", s.ghostPiece, { v -> up { it.copy(ghostPiece = v) } },
-                subtitle = "Shows where the piece will land",
-            )
-            StepperRow(
-                "Next pieces", s.nextCount, { v -> up { it.copy(nextCount = v) } }, 1..5,
-                subtitle = "Upcoming pieces shown", divider = true,
-            )
-            StepperRow(
-                "Starting level", s.startLevel, { v -> up { it.copy(startLevel = v) } }, 1..15,
-                subtitle = "Higher starts faster", divider = true,
-            )
-        }
-        MenuGroup("Marathon") {
-            SwitchRow(
-                "Endless mode", s.endlessMarathon, { v -> up { it.copy(endlessMarathon = v) } },
-                subtitle = "Keep playing after 150 lines",
+                "Endless marathon", s.endlessMarathon, { v -> up { it.copy(endlessMarathon = v) } },
+                subtitle = "Keep playing after 150 lines", divider = true,
             )
         }
     }
@@ -403,7 +375,7 @@ fun ControlsSettings(onBack: () -> Unit, onNavigate: (String) -> Unit) {
         else -> 2
     }
     ScreenScaffold("Controls", onBack) {
-        MenuGroup("Touch") {
+        MenuGroup {
             SegmentedRow(
                 options = listOf("Low", "Medium", "High"),
                 selectedIndex = sensitivity,
@@ -414,22 +386,18 @@ fun ControlsSettings(onBack: () -> Unit, onNavigate: (String) -> Unit) {
         MenuGroup("Controller") {
             ListRow(
                 "Button mapping",
-                pad?.let { "${it.name} connected" } ?: "No controller connected",
+                pad?.name ?: "No controller",
                 { Chevron() },
                 { onNavigate(Routes.CONTROLLER_MAPPING) },
                 leading = { IconTile(UiIcon.PAD) },
             )
-            SwitchRow(
-                "Hard drop on D-pad up", s.hardDropOnDpadUp, { v -> up { it.copy(hardDropOnDpadUp = v) } },
-                subtitle = "Turn off if you drop pieces by accident", divider = true,
-            )
+            SwitchRow("Hard drop on D-pad up", s.hardDropOnDpadUp, { v -> up { it.copy(hardDropOnDpadUp = v) } }, divider = true)
         }
         MenuGroup {
             ListRow(
                 "Fine-tune movement",
-                "For experienced players",
-                { Icon24(if (fineTune) UiIcon.CHEVRON_UP else UiIcon.CHEVRON_DOWN, size = 18.dp) },
-                { fineTune = !fineTune },
+                trailing = { Icon24(if (fineTune) UiIcon.CHEVRON_UP else UiIcon.CHEVRON_DOWN, size = 18.dp) },
+                onClick = { fineTune = !fineTune },
                 modifier = Modifier.semantics {
                     if (fineTune) collapse { fineTune = false; true } else expand { fineTune = true; true }
                 },
@@ -439,8 +407,7 @@ fun ControlsSettings(onBack: () -> Unit, onNavigate: (String) -> Unit) {
                     "Hold before sliding", s.autoRepeatDelayTicks.toFloat(),
                     { v -> up { it.copy(autoRepeatDelayTicks = v.roundToInt()) } },
                     valueText = { "${ticksToMs(it.roundToInt())} ms" },
-                    range = 3f..20f, steps = 16,
-                    subtitle = "How long to hold before the piece starts sliding", divider = true,
+                    range = 3f..20f, steps = 16, divider = true,
                 )
                 SettingSlider(
                     "Sliding speed", s.autoRepeatRateTicks.toFloat(),
